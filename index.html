@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Live: Harga, Kalender &amp; Berita</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0f1115;color:#e8eaed}
+  header{padding:14px 16px;background:#1a1d24;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:18px;margin:0;color:#f5c542}
+  #clock{font-variant-numeric:tabular-nums;font-size:14px;color:#9aa0a6}
+  section{padding:12px 16px}
+  h2{font-size:15px;color:#9aa0a6;margin:8px 0}
+  .box{background:#1a1d24;border-radius:10px;overflow:hidden}
+  .news a{display:block;padding:12px;border-bottom:1px solid #2a2e37;color:#e8eaed;text-decoration:none;font-size:14px}
+  .news small{display:block;color:#9aa0a6;margin-top:4px}
+  #status{font-size:12px;color:#9aa0a6;padding:0 16px}
+</style>
+</head>
+<body>
+<header><h1>XAU/USD Live</h1><span id="clock"></span></header>
+
+<section>
+  <h2>Harga emas (real-time)</h2>
+  <div class="box">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js" async>
+      {"symbol":"OANDA:XAUUSD","width":"100%","locale":"id","colorTheme":"dark","isTransparent":true}
+      </script>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Kalender ekonomi (CPI, NFP, The Fed)</h2>
+  <div class="box">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+      {"colorTheme":"dark","isTransparent":true,"width":"100%","height":"420","locale":"id","importanceFilter":"0,1","currencyFilter":"USD"}
+      </script>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Berita terbaru</h2>
+  <div id="status">Memuat...</div>
+  <div class="box news" id="news"></div>
+</section>
+
+<script>
+  setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString("id-ID")},1000);
+
+  async function loadNews(){
+    try{
+      const r=await fetch("/api/news",{cache:"no-store"});
+      const d=await r.json();
+      const box=document.getElementById("news");
+      box.textContent="";
+      d.items.forEach(i=>{
+        const a=document.createElement("a");
+        a.href=i.link;a.target="_blank";a.rel="noopener";
+        a.textContent=i.title;
+        const s=document.createElement("small");
+        s.textContent=i.source+" · "+new Date(i.time).toLocaleString("id-ID");
+        a.appendChild(s);box.appendChild(a);
+      });
+      document.getElementById("status").textContent=d.updated?"Diperbarui "+new Date(d.updated).toLocaleTimeString("id-ID"):"Menunggu data pertama...";
+    }catch(e){document.getElementById("status").textContent="Gagal memuat berita, mencoba lagi...";}
+  }
+  loadNews();setInterval(loadNews,30000);
+</script>
+</body>
+</html>
